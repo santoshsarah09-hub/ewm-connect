@@ -1,0 +1,27 @@
+{
+ "_note": "Settings in the Google Sheet's Settings tab win over these. sheetPubUrl is the 'Publish to web' link of the whole sheet (ends in /pub). lessonsGid and settingsGid are the tab numbers.",
+ "sheetPubUrl": "",
+ "lessonsGid": "1975938030",
+ "settingsGid": "1",
+ "give_url": "https://eternalwordministry.com/#8cac343e-d202-41f9-87a8-87f56ec0c64e",
+ "support_line": "These teachings are free. If they blessed you, you can help us reach more pastors in Nepal and India.",
+ "support_line_ne": "",
+ "thank_you": "Thank you for standing with us. Your gift helps keep these teachings free and helps us train more pastors in Nepal and India.",
+ "thank_you_ne": "",
+ "pastor_pin_sha256": "",
+ "booklet_url": "https://a.co/d/00OJo70e",
+ "website": "https://eternalwordministry.com",
+ "youtube": "https://www.youtube.com/@psSantoshSharma",
+ "whatsapp": "https://wa.me/16053235933",
+ "bible_en": {
+  "yv": 100,
+  "abbr": "NASB1995",
+  "name": "NASB 1995"
+ },
+ "bible_ne": {
+  "yv": 1483,
+  "abbr": "NNRV",
+  "name": "NNRV"
+ },
+ "_sheet": "Google Sheet: EWM Connect - Lessons (Drive: Executive Assistant Workspace / EWM Connect (Teachings App)), id 1gNIk5IrT0jgTzkuuMtLdCpaIGmMDbEo0DAIrZ5X2mP4"
+}
