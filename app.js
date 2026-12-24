@@ -26,7 +26,7 @@ const NE = {
   'For pastors and leaders': 'पास्टर र अगुवाहरूका लागि', 'Enter the PIN': 'पिन लेख्नुहोस्', 'Enter': 'प्रवेश गर्नुहोस्', 'That PIN is not right.': 'पिन मिलेन।',
   'Get the booklet': 'पुस्तिका लिनुहोस्', 'Open': 'खोल्नुहोस्',
   'Download handout': 'ह्यान्डआउट डाउनलोड गर्नुहोस्', 'Printable PDF in English and Nepali': 'अङ्ग्रेजी र नेपालीमा छाप्न मिल्ने PDF',
-  'App guide (PDF)': 'एप निर्देशिका (PDF)',
+  'App guide (PDF)': 'एप निर्देशिका (PDF)', 'Lessons updated': 'पाठहरू अद्यावधिक गरिएको',
   'You are offline. Showing the lessons saved on this phone.': 'इन्टरनेट छैन। यो फोनमा सुरक्षित पाठहरू देखाइँदैछ।',
   'More teachings are on the way.': 'थप शिक्षाहरू आउँदैछन्।',
   'Give through the giving page on our website. It opens in a new tab.': 'हाम्रो वेबसाइटको दान पृष्ठबाट दान दिनुहोस्। यो नयाँ ट्याबमा खुल्छ।',
@@ -64,7 +64,7 @@ const refChips = list => String(list || '').split(';').map(s => s.trim()).filter
 }).join('');
 
 /* ---------- Data: Google Sheet (published CSV) or the starter file ---------- */
-let cfg = {}, rows = [], courses = [];
+let cfg = {}, rows = [], courses = [], starterRows = [];
 function parseCSV(text) {
   const out = []; let row = [], f = '', q = false;
   for (let i = 0; i < text.length; i++) {
@@ -107,15 +107,21 @@ function ytId(v) {
   const m = s.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : '';
 }
+// A sheet row with no handout keeps the handout from the starter file for the same lesson.
+function withStarterFiles(list) {
+  const key = r => String(r.course_id || '').trim() + '#' + String(r.lesson_no || '').trim();
+  const m = new Map(starterRows.filter(r => r.handout).map(r => [key(r), r.handout]));
+  return list.map(r => r.handout || !m.has(key(r)) ? r : Object.assign({}, r, { handout: m.get(key(r)) }));
+}
 function applySettings(list) {
   for (const r of list) { const k = String(r.key || r.setting || '').trim().toLowerCase(); if (k && r.value != null && String(r.value).trim() !== '') cfg[k] = String(r.value).trim(); }
 }
 let offline = false;
 async function loadAll() {
   const [c, l] = await Promise.all([fetch('data/config.json').then(r => r.json()), fetch('data/lessons.json').then(r => r.json())]);
-  cfg = c; rows = l.rows || [];
+  cfg = c; rows = starterRows = l.rows || [];
   const cached = store.get('sheet', null);
-  if (cached && cached.url === cfg.sheetPubUrl && cfg.sheetPubUrl) { rows = cached.rows; applySettings(cached.settings || []); }
+  if (cached && cached.url === cfg.sheetPubUrl && cfg.sheetPubUrl) { rows = withStarterFiles(cached.rows); applySettings(cached.settings || []); }
   courses = buildCourses(rows);
   route();
   if (safeUrl(cfg.sheetPubUrl)) refreshFromSheet();
@@ -132,7 +138,7 @@ async function refreshFromSheet() {
     const sig = (r, st) => JSON.stringify([r, st]);
     store.set('sheet', { url: cfg.sheetPubUrl, rows: newRows, settings, at: Date.now() });
     if (!prev || prev.url !== cfg.sheetPubUrl || sig(prev.rows, prev.settings) !== sig(newRows, settings)) {
-      rows = newRows; applySettings(settings); courses = buildCourses(rows); route();
+      rows = withStarterFiles(newRows); applySettings(settings); courses = buildCourses(rows); route();
     }
   } catch (e) { offline = !navigator.onLine; if (offline) route(); }
 }
@@ -287,8 +293,10 @@ function aboutScreen() {
     <section class="card"><div class="stack">${links}</div></section>
     <section class="card"><h2>${esc(t('Books by Rev. Dr. Santosh Sharma'))}</h2><ul>${books}</ul></section>
     <section class="card"><h2>${esc(t('Add this app to your Home Screen'))}</h2><p>${esc(t('iPhone: open in Safari, tap Share, then Add to Home Screen. Android: open in Chrome, tap the menu, then Install app.'))}</p>
-      <p><a class="btn ghost small" href="guide/EWM-Connect-App-Guide-EN-NE.pdf" target="_blank" rel="noopener" download>⬇ ${esc(t('App guide (PDF)'))}</a></p></section>`;
+      <p><a class="btn ghost small" href="guide/EWM-Connect-App-Guide-EN-NE.pdf" target="_blank" rel="noopener" download>⬇ ${esc(t('App guide (PDF)'))}</a></p></section>
+    ${sheetAt() ? `<p class="muted small center">${esc(t('Lessons updated'))}: ${esc(sheetAt())}</p>` : ''}`;
 }
+function sheetAt() { const p = store.get('sheet', null); return p && p.url === cfg.sheetPubUrl && p.at ? new Date(p.at).toLocaleString() : ''; }
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600); }
 
 function route() {
