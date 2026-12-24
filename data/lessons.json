@@ -67,7 +67,7 @@
    "notes_ne": "",
    "audience": "everyone",
    "show": "yes",
-   "handout": ""
+   "handout": "handouts/foundations-4-safe-in-his-love.pdf"
   },
   {
    "course_id": "foundations",
@@ -84,7 +84,7 @@
    "notes_ne": "",
    "audience": "everyone",
    "show": "yes",
-   "handout": ""
+   "handout": "handouts/foundations-5-made-new.pdf"
   },
   {
    "course_id": "foundations",
@@ -101,7 +101,7 @@
    "notes_ne": "",
    "audience": "everyone",
    "show": "yes",
-   "handout": ""
+   "handout": "handouts/foundations-6-you-belong.pdf"
   },
   {
    "course_id": "foundations",
@@ -118,7 +118,7 @@
    "notes_ne": "",
    "audience": "everyone",
    "show": "yes",
-   "handout": ""
+   "handout": "handouts/foundations-7-strong-in-the-lord.pdf"
   },
   {
    "course_id": "foundations",
@@ -135,7 +135,7 @@
    "notes_ne": "",
    "audience": "everyone",
    "show": "yes",
-   "handout": ""
+   "handout": "handouts/foundations-8-living-hope.pdf"
   }
  ]
 }
