@@ -1,7 +1,7 @@
 /* EWM Connect service worker: keeps the app and the lessons on the phone so it opens fast and works with weak or no internet.
    Change VERSION when app.js or style.css change (and the ?v= in index.html). */
-const VERSION = 'ewm-v1';
-const SHELL = ['./', 'index.html', 'style.css?v=1', 'app.js?v=1', 'manifest.webmanifest', 'data/config.json', 'data/lessons.json',
+const VERSION = 'ewm-v2';
+const SHELL = ['./', 'index.html', 'style.css?v=2', 'app.js?v=2', 'manifest.webmanifest', 'data/config.json', 'data/lessons.json',
   'assets/logo.png', 'assets/emblem.png', 'assets/favicon-64.png', 'assets/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

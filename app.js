@@ -5,6 +5,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const fileUrl = u => /^(handouts|guide)\/[A-Za-z0-9._-]+\.pdf$/.test(String(u || '').trim()) ? String(u).trim() : safeUrl(u);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('ewm.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ewm.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -24,6 +25,8 @@ const NE = {
   'Support this ministry': 'यो सेवकाइलाई सहयोग गर्नुहोस्', 'Give now': 'दान दिनुहोस्', 'Thank you': 'धन्यवाद',
   'For pastors and leaders': 'पास्टर र अगुवाहरूका लागि', 'Enter the PIN': 'पिन लेख्नुहोस्', 'Enter': 'प्रवेश गर्नुहोस्', 'That PIN is not right.': 'पिन मिलेन।',
   'Get the booklet': 'पुस्तिका लिनुहोस्', 'Open': 'खोल्नुहोस्',
+  'Download handout': 'ह्यान्डआउट डाउनलोड गर्नुहोस्', 'Printable PDF in English and Nepali': 'अङ्ग्रेजी र नेपालीमा छाप्न मिल्ने PDF',
+  'App guide (PDF)': 'एप निर्देशिका (PDF)',
   'You are offline. Showing the lessons saved on this phone.': 'इन्टरनेट छैन। यो फोनमा सुरक्षित पाठहरू देखाइँदैछ।',
   'More teachings are on the way.': 'थप शिक्षाहरू आउँदैछन्।',
   'Give through the giving page on our website. It opens in a new tab.': 'हाम्रो वेबसाइटको दान पृष्ठबाट दान दिनुहोस्। यो नयाँ ट्याबमा खुल्छ।',
@@ -92,7 +95,7 @@ function buildCourses(list) {
     c.summary = c.summary || r.course_summary || ''; c.summary_ne = c.summary_ne || r.course_summary_ne || '';
     if (!r.lesson_title) continue;
     const yt = ytId(r.youtube);
-    c.lessons.push({ n: Number(r.lesson_no) || c.lessons.length + 1, title: r.lesson_title, title_ne: r.lesson_title_ne || '', scripture: r.scripture || '', also: r.read_also || '', yt, notes: r.notes || '', notes_ne: r.notes_ne || '', pastors: /^(pastors?|leaders?)/i.test(String(r.audience || '').trim()) });
+    c.lessons.push({ n: Number(r.lesson_no) || c.lessons.length + 1, title: r.lesson_title, title_ne: r.lesson_title_ne || '', scripture: r.scripture || '', also: r.read_also || '', yt, notes: r.notes || '', notes_ne: r.notes_ne || '', handout: fileUrl(r.handout), pastors: /^(pastors?|leaders?)/i.test(String(r.audience || '').trim()) });
   }
   const out = [...map.values()].filter(c => c.title);
   out.forEach(c => c.lessons.sort((a, b) => a.n - b.n));
@@ -238,6 +241,7 @@ function lessonScreen(id, n) {
       ${l.scripture ? `<h3>${esc(t('Main passage'))}</h3><div class="chips">${refChips(l.scripture)}</div>` : ''}
       ${l.also ? `<h3>${esc(t('Also read'))}</h3><div class="chips">${refChips(l.also)}</div>` : ''}
       ${notes ? `<div class="notes">${notesHtml(notes)}</div>` : ''}
+      ${l.handout ? `<p><a class="btn ghost small" href="${esc(l.handout)}" target="_blank" rel="noopener" download>⬇ ${esc(t('Download handout'))}</a><br><span class="muted small">${esc(t('Printable PDF in English and Nepali'))}</span></p>` : ''}
     </section>
     <div class="row"><button class="btn ${done ? 'ok' : ''}" id="donebtn" aria-pressed="${done}">${esc(t(done ? '✓ Done. Tap to undo' : 'Mark done'))}</button>
       <button class="btn ghost" id="sharebtn">${esc(t('Share'))}</button></div>
@@ -282,7 +286,8 @@ function aboutScreen() {
       <p>Rev. Dr. Santosh Sharma</p></section>
     <section class="card"><div class="stack">${links}</div></section>
     <section class="card"><h2>${esc(t('Books by Rev. Dr. Santosh Sharma'))}</h2><ul>${books}</ul></section>
-    <section class="card"><h2>${esc(t('Add this app to your Home Screen'))}</h2><p>${esc(t('iPhone: open in Safari, tap Share, then Add to Home Screen. Android: open in Chrome, tap the menu, then Install app.'))}</p></section>`;
+    <section class="card"><h2>${esc(t('Add this app to your Home Screen'))}</h2><p>${esc(t('iPhone: open in Safari, tap Share, then Add to Home Screen. Android: open in Chrome, tap the menu, then Install app.'))}</p>
+      <p><a class="btn ghost small" href="guide/EWM-Connect-App-Guide-EN-NE.pdf" target="_blank" rel="noopener" download>⬇ ${esc(t('App guide (PDF)'))}</a></p></section>`;
 }
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600); }
 
